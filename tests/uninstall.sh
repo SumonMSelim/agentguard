@@ -412,6 +412,7 @@ jq_true  "user beforeShellExecution hook kept"   '[.hooks.beforeShellExecution[]
 jq_true  "user afterFileEdit hook kept"          '.hooks.afterFileEdit == [{"command":"./fmt.sh"}]' "$CUR_JSON"
 jq_true  "no duplicate commands per event"       '[.hooks[] | [.[].command] | length == (unique | length)] | all' "$CUR_JSON"
 jq_true  "old entry refreshed (failClosed)"      '.hooks.beforeReadFile == [{"command":".cursor/hooks/block-env-read.sh","failClosed":true}]' "$CUR_JSON"
+jq_true  "beforeShellExecution refreshed (failClosed)" '[.hooks.beforeShellExecution[] | select(.command | startswith(".cursor/hooks/")) | .failClosed == true] | all' "$CUR_JSON"
 jq_true  "preToolUse Write|Delete registered"    '.hooks.preToolUse[] | select(.matcher == "Write|Delete" and .command == ".cursor/hooks/block-env-read.sh")' "$CUR_JSON"
 jq_true  "beforeMCPExecution registered"         '.hooks.beforeMCPExecution[0].command == ".cursor/hooks/block-env-read.sh"' "$CUR_JSON"
 jq_true  "block-self-edit registered"            '[.hooks.beforeShellExecution[].command] | index(".cursor/hooks/block-self-edit.sh") != null' "$CUR_JSON"
