@@ -65,6 +65,25 @@ for _h in --help -h help; do
 done
 unset _h _rc
 
+echo ""
+echo "brew install — no ~/.local/bin wrapper when running from a Homebrew path"
+fresh
+mkdir -p "$TMP/homebrew/Cellar/agentguard/3.0.2/libexec"
+cp -R "$SCRIPT_DIR/install.sh" "$SCRIPT_DIR/VERSION" "$SCRIPT_DIR/hooks" \
+  "$SCRIPT_DIR/agents" "$SCRIPT_DIR/skills" \
+  "$TMP/homebrew/Cellar/agentguard/3.0.2/libexec/"
+(cd "$FAKE_PROJECT" && HOME="$FAKE_HOME" \
+  bash "$TMP/homebrew/Cellar/agentguard/3.0.2/libexec/install.sh" claude </dev/null) >/dev/null 2>&1
+check_true "claude install succeeds from Cellar"  test -f "$S"
+check_false "no ~/.local/bin wrapper created"     test -e "$FAKE_HOME/.local/bin/agentguard"
+
+echo ""
+echo "source install — wrapper is still created"
+fresh
+run_install claude
+check_true "claude install succeeds"   test -f "$S"
+check_true "wrapper created"           test -x "$FAKE_HOME/.local/bin/agentguard"
+
 # Every agentguard hook command appears exactly once in settings.json.
 no_dup_hooks() {
   jq -e '[.hooks[][]?.hooks[]?.command | select(test("/\\.claude/hooks/"))] | (length > 0) and (length == (unique | length))' "$1"

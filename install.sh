@@ -689,17 +689,17 @@ install_cli_wrapper() {
     return
   fi
 
-  # A Homebrew install runs from a versioned Cellar path that `brew upgrade`
-  # deletes. Point the wrapper at the stable opt symlink instead.
-  local target_dir="$SCRIPT_DIR"
-  if [[ "$target_dir" == */Cellar/agentguard/*/libexec ]]; then
-    target_dir="${target_dir%%/Cellar/agentguard/*}/opt/agentguard/libexec"
+  # A Homebrew install already provides `agentguard` on PATH; writing our own
+  # wrapper would only shadow it and dangle if the formula is uninstalled.
+  if [[ "$SCRIPT_DIR" == */Cellar/agentguard/*/libexec || "$SCRIPT_DIR" == */opt/agentguard/libexec ]]; then
+    log "Homebrew install detected — brew's agentguard stays on PATH"
+    return
   fi
 
   mkdir -p "$bin_dir"
   cat > "$wrapper" <<WRAPPER
 #!/bin/bash
-exec "$target_dir/install.sh" "\$@"
+exec "$SCRIPT_DIR/install.sh" "\$@"
 WRAPPER
   chmod +x "$wrapper"
   ok "agentguard CLI installed → $wrapper"
