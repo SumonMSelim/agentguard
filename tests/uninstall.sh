@@ -383,14 +383,15 @@ run_uninstall kiro
 check_true  "wrapper kept after uninstall kiro"    test -x "$WRAPPER"
 
 echo ""
-echo "CLI wrapper — Homebrew Cellar path rewritten to opt (#87)"
+echo "CLI wrapper — brew install creates no ~/.local/bin wrapper"
 BREW_PREFIX=$(mktemp -d)
 CELLAR="$BREW_PREFIX/Cellar/agentguard/9.9.9/libexec"
 mkdir -p "$CELLAR"
 cp -R "$SCRIPT_DIR/hooks" "$SCRIPT_DIR/agents" "$SCRIPT_DIR/skills" "$SCRIPT_DIR/install.sh" "$SCRIPT_DIR/VERSION" "$CELLAR/"
+rm -f "$WRAPPER"   # an earlier scenario keeps the wrapper on agent uninstall
 (cd "$FAKE_PROJECT" && HOME="$FAKE_HOME" bash "$CELLAR/install.sh" claude) >/dev/null 2>&1
-check_true  "wrapper points at opt path"   grep -qF "$BREW_PREFIX/opt/agentguard/libexec/install.sh" "$WRAPPER"
-check_false "wrapper has no Cellar path"   grep -qF "/Cellar/" "$WRAPPER"
+check_true  "settings installed from Cellar" test -f "$FAKE_HOME/.claude/settings.json"
+check_false "no wrapper created"            test -e "$WRAPPER"
 (cd "$FAKE_PROJECT" && HOME="$FAKE_HOME" bash "$CELLAR/install.sh" uninstall claude) >/dev/null 2>&1
 rm -rf "$BREW_PREFIX"
 
