@@ -54,6 +54,17 @@ fresh() {
 run_install()   { (cd "$FAKE_PROJECT" && HOME="$FAKE_HOME" bash "$SCRIPT_DIR/install.sh" "$@" </dev/null) >/dev/null 2>&1; }
 run_uninstall() { (cd "$FAKE_PROJECT" && HOME="$FAKE_HOME" bash "$SCRIPT_DIR/install.sh" uninstall "$@" </dev/null) >/dev/null 2>&1; }
 
+echo "help — -h/--help/help print usage and do not install"
+for _h in --help -h help; do
+  fresh
+  HOME="$FAKE_HOME" bash "$SCRIPT_DIR/install.sh" "$_h" >"$TMP/help.out" 2>&1
+  _rc=$?
+  check_true "$_h exits 0"             test "$_rc" -eq 0
+  check_true "$_h prints usage"        grep -qi "usage" "$TMP/help.out"
+  check_false "$_h installs nothing"   test -d "$FAKE_HOME/.claude"
+done
+unset _h _rc
+
 # Every agentguard hook command appears exactly once in settings.json.
 no_dup_hooks() {
   jq -e '[.hooks[][]?.hooks[]?.command | select(test("/\\.claude/hooks/"))] | (length > 0) and (length == (unique | length))' "$1"

@@ -68,6 +68,34 @@ unset _hook
 if [[ "$AGENT" == "version" || "$AGENT" == "--version" || "$AGENT" == "-v" ]]; then
   echo "agentguard ${AGENTGUARD_VERSION}"
   exit 0
+elif [[ "$AGENT" == "-h" || "$AGENT" == "--help" || "$AGENT" == "help" ]]; then
+  cat <<EOF
+agentguard ${AGENTGUARD_VERSION} — security guardrails for AI coding agents
+
+Usage: agentguard <agent> [flags]
+       agentguard <command> [args]
+
+Agents: claude codex kiro cursor grok gemini copilot windsurf antigravity all
+
+Commands:
+  check <agent>       verify an installation ("all" for every agent)
+  doctor [agent]      install health, agent binary, audit activity
+  log [agent]         audit log (--blocked --since 2h --tail 50)
+  status [path]       enabled/disabled state
+  enable [path]       re-enable guardrails
+  disable [path]      suspend guardrails
+  upgrade             upgrade to the latest release
+  uninstall <agent>   remove guardrails ("all" for every agent)
+  version             print the version
+
+Flags:
+  --skills go,aws     install specific skill packs ("none" for none)
+  --dry-run           preview without writing
+  --project           skills for the current project only, no hooks
+  --user              Cursor: user-level install (~/.cursor)
+  -h, --help          show this help
+EOF
+  exit 0
 elif [[ "$AGENT" == "uninstall" ]]; then
   UNINSTALL=1
   AGENT="${2:-claude}"
